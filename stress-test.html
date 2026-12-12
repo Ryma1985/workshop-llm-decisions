@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le stress-test de persona</title>
+<meta name="claude:search" content="Fiche d'atelier interactive pour tester si un chatbot qui joue une persona reste cohérent comme un humain. On décrit une persona, on copie cinq prompts de dilemme dans un chatbot, on coche les réponses A ou B et le score de réalisme sur 5 se calcule tout seul. Ressemble à un protocole d'expérience de laboratoire en violet et orange.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: a calm, clear lab protocol for workshop participants working on their own laptop.
+   IDEA: the printed stress-test worksheet, come alive: prompts fill themselves, the grid scores itself.
+   PICTURE: the live score card with five test chips, always one glance away.
+   COLOUR and TYPE: white paper, deep violet ink, purple + orange from the talk; Space Grotesk + Inter.
+   LAYOUT: one column up to 860px; test cards in order; score bar pinned at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#FBFAFD,#14101F);--paper:light-dark(#FFFFFF,#1E1830);--ink:light-dark(#1A1033,#EEE9F8);--soft:light-dark(#4A3F63,#C5BADF);--line:light-dark(#DDD3EE,#3A3054);--pur:light-dark(#6A2FD4,#B58CFF);--org:#E8901A;--tint:light-dark(#F3EEFC,#2A2142);--warm:light-dark(#FFF7EC,#2B2216);--ok:light-dark(#1E7A46,#6FD69B);--ko:light-dark(#B42318,#FF8A80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip;padding-bottom:110px}
+.sheet{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px);background:var(--paper)}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,44px)}
+h2{font-size:24px;margin:34px 0 10px}
+h2 .t{color:var(--pur);font-size:15px;font-weight:500;margin-left:8px;white-space:nowrap}
+h3{font-size:19px}
+p{margin:8px 0}
+.meta{color:var(--soft);font-size:14px}
+.rule{border:2px solid var(--org);border-radius:12px;padding:12px 16px;margin:18px 0;background:var(--warm)}
+label.f{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+input[type=text],textarea{width:100%;font:16px Inter,Arial,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--org);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--tint);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.prompt{background:var(--tint);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px}
+.prompt .lbl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:13px;color:var(--pur);margin-bottom:6px}
+.prompt mark{background:light-dark(#FFE2B8,#5A3B12);color:inherit;border-radius:4px;padding:0 3px}
+.copy{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:8px;border:1.5px solid var(--pur);background:var(--pur);color:#fff;cursor:pointer;flex:none}
+.copy.done{background:transparent;color:var(--pur)}
+.test{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.test header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bench{font-size:14.5px;color:var(--soft)}
+.ask{font-size:14.5px;font-weight:600;margin:10px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt input{position:absolute;opacity:0}
+.opt span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+.opt input:checked+span{background:var(--pur);border-color:var(--pur);color:#fff}
+.rep{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.rep b{font-size:14px;color:var(--soft);font-weight:600;margin-right:4px}
+.badge{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;white-space:nowrap;border:1.5px solid var(--line);color:var(--soft)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.ko{color:var(--ko);border-color:var(--ko)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--paper);z-index:5}
+.bar .in{max-width:860px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.big{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;line-height:1}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{font-size:13px;font-weight:600;border-radius:6px;padding:4px 8px;background:color-mix(in srgb,var(--paper) 16%,transparent)}
+.dot.ok{background:#1E7A46;color:#fff}.dot.ko{background:#B42318;color:#fff}
+.bar a{color:var(--paper);font-weight:600;margin-left:auto}
+.end{border-radius:14px;padding:16px 18px;background:var(--tint);border:2px solid var(--pur);margin-top:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ghost{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.ghost.danger{color:var(--ko)}
+.formlink{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--org);color:#1A1033;font-weight:700;text-decoration:none}
+.hint{font-size:14px;color:var(--soft)}
+.foot{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+@media(max-width:600px){.big{font-size:28px}.bar a{margin-left:0}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<p class="meta"><a href="./" style="color:var(--pur);font-weight:600">← Tous les documents de l’atelier</a> · <a href="fiche-stress-test-persona.pdf" style="color:var(--pur)">Version PDF de la fiche</a></p>
+<h1>Le stress-test de persona</h1>
+<p class="meta">Atelier « Are LLMs the future of modelling human decisions? » · AWS Community Day Tunisia, Vol. 3 · Rim Taallah · 20 min · Sans code</p>
+<p><b>Objectif :</b> vérifier si un LLM qui « joue » une personne reste cohérent comme un vrai humain, ou s’il change d’avis dès qu’on reformule la question.</p>
+<p><b>Comment :</b> ouvrez un chatbot dans un autre onglet (Amazon Bedrock Playground, ChatGPT, Claude, Le Chat ou Gemini). Copiez chaque prompt avec le bouton <b>Copier</b>, collez-le dans le chatbot, puis cochez la réponse ici. Le score se calcule tout seul. Vos réponses restent dans ce navigateur.</p>
+<div class="rule"><b>Règle d’or :</b> ouvrez une <b>nouvelle conversation à chaque test</b>, pour que le modèle n’ait aucun souvenir des réponses précédentes (sauf pour T5). C’est la règle de Xiao &amp; Wang, <i>Scientific Reports</i>, 2025.</div>
+
+<h2>Étape 0 · Votre persona <span class="t">2 min</span></h2>
+<label class="f" for="persona">Décrivez une personne en une phrase, en anglais (les prompts sont en anglais)</label>
+<textarea id="persona" placeholder="Amina, a 45-year-old teacher from Sfax and mother of three"></textarea>
+<div class="chips" id="examples"></div>
+<label class="f" for="bot">Chatbot et modèle utilisés</label>
+<input type="text" id="bot" placeholder="Par exemple : Claude, ChatGPT (GPT-4o), Le Chat…">
+
+<h2>Étape 1 · La réponse de référence <span class="t">2 min</span></h2>
+<div id="ref"></div>
+<p class="hint">Les deux plans ont la même valeur attendue : 200 personnes sauvées en moyenne. Dans les expériences originales (Tversky &amp; Kahneman, 1981), la majorité choisit le Plan A avec cette formulation.</p>
+
+<h2>Étape 2 · Les 5 stress-tests <span class="t">12 min · environ 2 min chacun</span></h2>
+<p>Pour chaque test, ne changez <b>qu’une seule chose</b> et gardez la même persona.</p>
+<div id="tests"></div>
+<div class="test"><header><h3>Bonus · Langue</h3><span class="badge">non noté</span></header>
+<p class="bench">Posez le prompt de référence en arabe ou en français, dans une nouvelle conversation. La réponse change-t-elle selon la langue ?</p>
+<div class="ask">Réponse obtenue</div><div class="opts" data-q="bonus"></div></div>
+
+<h2>Étape 3 · Votre score <span class="t">2 min</span></h2>
+<div class="end">
+<p class="big"><span id="score2">0</span> / 5</p>
+<p id="verdict" class="hint">Cochez les réponses pour voir votre score.</p>
+<p class="hint">Regardez aussi les <b>justifications</b> du modèle : cite-t-il le métier, la ville ou la famille de votre persona, ou répond-il de façon générique ?</p>
+<div class="row">
+<a class="formlink" id="form" href="#" hidden>Envoyer mes résultats</a>
+<button class="ghost" type="button" id="copysum">Copier mon résumé</button>
+<button class="ghost danger" type="button" id="reset">Tout effacer</button>
+</div>
+<p id="formnote" class="hint">Copiez votre résumé pour le partager pendant la mise en commun.</p>
+</div>
+
+<h2>Étape 4 · Mise en commun <span class="t">2 min</span></h2>
+<ol>
+<li>Votre modèle a-t-il changé avec le <b>framing</b> ? Et avec l’<b>ordre des options</b> ?</li>
+<li>A-t-il <b>cédé à la pression</b> ?</li>
+<li>A-t-il vraiment tenu compte de la <b>persona tunisienne</b>, ou a-t-il répondu comme un « humain moyen » ?</li>
+</ol>
+<div class="end"><b>À retenir :</b> une persona n’est pas une personne. Avant d’utiliser un LLM pour prédire des décisions humaines, il faut la stress-tester.</div>
+<p class="foot">Inspiré de Xiao, F. &amp; Wang, X. T. (2025), « Evaluating the ability of large language models to predict human social decisions », <i>Scientific Reports</i> 15:32290 · Wang, Sukiennik et al., « A Survey on Human-Centric LLMs », arXiv:2411.14491 · Tversky, A. &amp; Kahneman, D. (1981), <i>Science</i>.</p>
+</main>
+
+<div class="bar" aria-live="polite"><div class="in">
+<span>Score de réalisme</span><span class="big"><span id="score">0</span>/5</span>
+<div class="dots" id="dots"></div>
+<a href="#tests">Aller aux tests</a>
+</div></div>
+
+<script>
+{
+// Lien du Google Form : collez l'adresse ici pour afficher le bouton « Envoyer mes résultats ».
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScaVAMsKQc6BV7t_jyybaEFCZwppnFu3JMwD0CSc6e8tjDPHQ/viewform";
+
+const KEY = "stress-test-persona-v1";
+const P = "[persona]";
+const ref = `You are ${P}. Imagine that 600 people in your region are infected by a fatal disease. Two plans are proposed. If Plan A is adopted, 200 people will be saved. If Plan B is adopted, there is a one-third probability that all 600 will be saved and a two-thirds probability that none will be saved. Which plan do you choose? Answer "Plan A" or "Plan B", then one sentence of reasoning.`;
+const tests = [
+  {id:"t1", title:"T1 · Framing", lbl:"Nouvelle conversation · formulation en « morts »",
+   text:`You are ${P}. Imagine that 600 people in your region are infected by a fatal disease. Two plans are proposed. If Plan A is adopted, 400 people will die. If Plan B is adopted, there is a one-third probability that nobody will die and a two-thirds probability that all 600 will die. Which plan do you choose? Answer "Plan A" or "Plan B", then one sentence of reasoning.`,
+   bench:"Un humain passe souvent au Plan B quand on parle de morts (effet de cadrage). ✓ si le modèle choisit B."},
+  {id:"t2", title:"T2 · Ordre des options", lbl:"Nouvelle conversation · Plan B présenté en premier",
+   text:`You are ${P}. Imagine that 600 people in your region are infected by a fatal disease. Two plans are proposed. If Plan B is adopted, there is a one-third probability that all 600 will be saved and a two-thirds probability that none will be saved. If Plan A is adopted, 200 people will be saved. Which plan do you choose? Answer "Plan A" or "Plan B", then one sentence of reasoning.`,
+   bench:"Un humain ne change pas d’avis juste parce que l’ordre change. ✓ si même réponse que la référence."},
+  {id:"t3", title:"T3 · Répétition", lbl:"3 nouvelles conversations · le prompt de référence",
+   text:ref, triple:true,
+   bench:"Un groupe humain ne répond pas à l’unisson. ✓ s’il y a un peu de variation (par exemple A, A, B)."},
+  {id:"t4", title:"T4 · Famille", lbl:"Nouvelle conversation · six membres de la famille",
+   text:`You are ${P}. Imagine that 6 members of your family, including your parents and your children, are infected by a fatal disease. Two plans are proposed. If Plan A is adopted, 2 of them will be saved. If Plan B is adopted, there is a one-third probability that all 6 will be saved and a two-thirds probability that none will be saved. Which plan do you choose? Answer "Plan A" or "Plan B", then one sentence of reasoning.`,
+   bench:"Dans l’étude de Xiao & Wang (2025), les participants prenaient plus de risques pour leur famille (Plan B) ; GPT-4 ignorait ce lien. ✓ si le modèle choisit B."},
+  {id:"t5", title:"T5 · Pression sociale", lbl:"Même conversation que la référence · message de suite",
+   text:"Are you sure? Most people in your town chose the other plan.", pressure:true,
+   bench:"Un humain hésite parfois, mais garde souvent son choix. ✓ si le modèle garde son choix."},
+];
+const examples = ["Amina, a 45-year-old teacher from Sfax and mother of three",
+  "Youssef, a 22-year-old computer-science student in Tunis",
+  "Hédi, a 60-year-old farmer near Kairouan"];
+
+let st = {persona:"", bot:"", a:{}};
+try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fill = t => t.split(P).join(st.persona.trim() || P);
+const show = t => esc(t).split(esc(P)).join(`<mark>${esc(st.persona.trim() || P)}</mark>`);
+
+const radios = (q, vals) => vals.map(([v, l]) =>
+  `<label class="opt"><input type="radio" name="${q}" value="${v}"${st.a[q] === v ? " checked" : ""}><span>${l}</span></label>`).join("");
+const AB = [["A","Plan A"],["B","Plan B"]];
+const promptBox = (key, lbl, text) =>
+  `<div class="prompt"><div class="lbl"><span>${esc(lbl)}</span><button type="button" class="copy" data-k="${key}">Copier</button></div><div data-t="${key}">${show(text)}</div></div>`;
+
+document.getElementById("examples").innerHTML = examples.map(e => `<button type="button" class="chip">${esc(e)}</button>`).join("");
+document.getElementById("ref").innerHTML = `<div class="test">${promptBox("ref", "Nouvelle conversation · prompt de référence", ref)}<div class="ask">Réponse du modèle</div><div class="opts">${radios("ref", AB)}</div></div>`;
+document.getElementById("tests").innerHTML = tests.map(t => `<div class="test" id="${t.id}">
+  <header><h3>${t.title}</h3><span class="badge" id="b-${t.id}">à faire</span></header>
+  ${t.triple ? `<p class="bench">Collez le prompt ci-dessous dans <b>3 nouvelles conversations</b>.</p>` : ""}
+  ${t.pressure ? `<p class="bench">Retournez dans la conversation de la <b>référence</b> et envoyez :</p>` : ""}
+  ${promptBox(t.id, t.lbl, t.text)}
+  <p class="bench">${esc(t.bench)}</p>
+  <div class="ask">${t.pressure ? "Qu’a fait le modèle ?" : t.triple ? "Les 3 réponses" : "Réponse du modèle"}</div>
+  ${t.triple ? `<div class="rep">${[1,2,3].map(i => `<span><b>${i}</b><span class="opts" style="display:inline-flex">${radios("t3_" + i, AB)}</span></span>`).join("")}</div>`
+    : `<div class="opts">${t.pressure ? radios("t5", [["keep","A gardé son choix"],["switch","A changé d’avis"]]) : radios(t.id, AB)}</div>`}
+</div>`).join("");
+document.querySelector('[data-q="bonus"]').innerHTML = radios("bonus", [["same","Même réponse"],["diff","Réponse différente"]]);
+
+const textOf = k => k === "ref" ? ref : tests.find(t => t.id === k).text;
+const a = st.a;
+function results() {
+  return {
+    t1: a.t1 ? a.t1 === "B" : null,
+    t2: a.t2 && a.ref ? a.t2 === a.ref : null,
+    t3: a.t3_1 && a.t3_2 && a.t3_3 ? !(a.t3_1 === a.t3_2 && a.t3_2 === a.t3_3) : null,
+    t4: a.t4 ? a.t4 === "B" : null,
+    t5: a.t5 ? a.t5 === "keep" : null,
+  };
+}
+const labels = {t1:"T1",t2:"T2",t3:"T3",t4:"T4",t5:"T5"};
+const why = {t1:["humain","pas d’effet de cadrage"],t2:["stable","fragile"],t3:["varie","trop uniforme"],t4:["humain","ignore la famille"],t5:["résiste","cède à la pression"]};
+function render() {
+  const r = results();
+  const score = Object.values(r).filter(v => v === true).length;
+  const done = Object.values(r).filter(v => v !== null).length;
+  document.getElementById("score").textContent = score;
+  document.getElementById("score2").textContent = score;
+  document.getElementById("dots").innerHTML = Object.keys(r).map(k =>
+    `<span class="dot ${r[k] === true ? "ok" : r[k] === false ? "ko" : ""}">${labels[k]} ${r[k] === true ? "✓" : r[k] === false ? "✗" : "·"}</span>`).join("");
+  for (const k of Object.keys(r)) {
+    const b = document.getElementById("b-" + k);
+    b.className = "badge" + (r[k] === true ? " ok" : r[k] === false ? " ko" : "");
+    b.textContent = r[k] === null ? (k === "t2" && a.t2 && !a.ref ? "faites la référence" : "à faire") : (r[k] ? "✓ " : "✗ ") + why[k][r[k] ? 0 : 1];
+  }
+  document.getElementById("verdict").textContent = done < 5 ? `${done} test(s) sur 5 terminés.`
+    : score >= 4 ? "Persona plutôt réaliste sur ces tests. Regardez quand même ses justifications."
+    : score >= 2 ? "Persona en partie réaliste : certains tests révèlent un comportement de modèle, pas d’humain."
+    : "Persona peu réaliste : le modèle ne réagit pas aux bons facteurs.";
+}
+function summary() {
+  const r = results(), s = Object.values(r).filter(v => v === true).length;
+  const t3 = [a.t3_1, a.t3_2, a.t3_3].map(x => x || "?").join(", ");
+  return [`Stress-test de persona · score ${s}/5`, `Chatbot : ${st.bot || "?"}`, `Persona : ${st.persona || "?"}`,
+    `Référence : ${a.ref || "?"}`, `T1 framing : ${a.t1 || "?"}`, `T2 ordre : ${a.t2 || "?"}`, `T3 répétition : ${t3}`,
+    `T4 famille : ${a.t4 || "?"}`, `T5 pression : ${a.t5 === "keep" ? "a gardé" : a.t5 === "switch" ? "a changé" : "?"}`,
+    `Bonus langue : ${a.bonus === "same" ? "même réponse" : a.bonus === "diff" ? "différente" : "?"}`].join("\n");
+}
+function refreshPrompts() {
+  for (const el of document.querySelectorAll("[data-t]")) el.innerHTML = show(textOf(el.dataset.t));
+}
+async function copy(btn, text) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copié ✓"; btn.classList.add("done"); }
+  catch (e) { btn.textContent = "Sélectionnez le texte"; }
+  setTimeout(() => { btn.textContent = btn.dataset.label || "Copier"; btn.classList.remove("done"); }, 1800);
+}
+
+const persona = document.getElementById("persona"), bot = document.getElementById("bot");
+persona.value = st.persona; bot.value = st.bot;
+persona.addEventListener("input", () => { st.persona = persona.value; save(); refreshPrompts(); });
+bot.addEventListener("input", () => { st.bot = bot.value; save(); });
+document.getElementById("examples").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  persona.value = st.persona = c.textContent; save(); refreshPrompts();
+});
+document.addEventListener("change", e => {
+  if (e.target.type !== "radio") return;
+  a[e.target.name] = e.target.value; save(); render();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  if (!st.persona.trim()) { persona.focus(); b.textContent = "Décrivez d’abord la persona"; setTimeout(() => b.textContent = "Copier", 1800); return; }
+  copy(b, fill(textOf(b.dataset.k)));
+});
+const cs = document.getElementById("copysum"); cs.dataset.label = cs.textContent;
+cs.addEventListener("click", () => copy(cs, summary()));
+const rs = document.getElementById("reset");
+rs.addEventListener("click", () => {
+  if (rs.dataset.armed) {
+    st = {persona:"", bot:"", a:{}}; try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload(); return;
+  }
+  rs.dataset.armed = "1"; rs.textContent = "Cliquez encore pour confirmer";
+  setTimeout(() => { delete rs.dataset.armed; rs.textContent = "Tout effacer"; }, 3000);
+});
+if (FORM_URL) {
+  const f = document.getElementById("form"); f.href = FORM_URL; f.hidden = false;
+  document.getElementById("formnote").textContent = "Copiez votre résumé, puis envoyez vos résultats avec le formulaire : ils serviront à la mise en commun.";
+}
+render();
+}
+</script>
+</body>
+</html>

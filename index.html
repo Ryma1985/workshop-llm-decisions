@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier : les LLM et les décisions humaines</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBFAFD,#14101F);--paper:light-dark(#FFFFFF,#1E1830);--ink:light-dark(#1A1033,#EEE9F8);--soft:light-dark(#4A3F63,#C5BADF);--line:light-dark(#DDD3EE,#3A3054);--pur:light-dark(#6A2FD4,#B58CFF);--org:#E8901A;--tint:light-dark(#F3EEFC,#2A2142)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:clamp(28px,5vw,56px) max(4vw,16px)}
+h1,h2{font-family:'Space Grotesk',Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,6vw,42px);text-wrap:balance}
+h2{font-size:20px}
+.meta{color:var(--soft);font-size:14px;margin:10px 0 28px}
+.cards{display:grid;gap:14px}
+a.card{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;text-decoration:none;color:inherit;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px}
+a.card:hover,a.card:focus-visible{border-color:var(--pur);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--pur) 25%,transparent)}
+.tag{grid-row:span 2;font:700 13px 'Space Grotesk',sans-serif;border-radius:10px;padding:10px 12px;background:var(--tint);color:var(--pur);min-width:84px;text-align:center}
+.tag.main{background:var(--pur);color:#fff}
+.tag.form{background:var(--org);color:#1A1033}
+a.card p{margin:0;color:var(--soft);font-size:14.5px}
+.foot{margin-top:32px;font-size:13px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Les LLM sont-ils l’avenir de la modélisation des décisions humaines ?</h1>
+<p class="meta">Atelier · AWS Community Day Tunisia, Vol. 3 · Rim Taallah</p>
+<div class="cards">
+<a class="card" href="stress-test.html"><span class="tag main">ATELIER</span><h2>Le stress-test de persona (interactif)</h2><p>Prompts prêts à copier, grille à cocher, score calculé automatiquement.</p></a>
+<a class="card" href="https://docs.google.com/forms/d/e/1FAIpQLScaVAMsKQc6BV7t_jyybaEFCZwppnFu3JMwD0CSc6e8tjDPHQ/viewform"><span class="tag form">RÉSULTATS</span><h2>Envoyer mes résultats</h2><p>Le formulaire anonyme pour la mise en commun.</p></a>
+<a class="card" href="fiche-stress-test-persona.pdf"><span class="tag">PDF</span><h2>Fiche stress-test (PDF)</h2><p>La même fiche, à lire ou imprimer.</p></a>
+<a class="card" href="guide-colab-centaur.pdf"><span class="tag">PDF</span><h2>Guide Centaur / Minitaur sur Google Colab</h2><p>Hugging Face, Colab et le code des 8 cellules, étape par étape.</p></a>
+</div>
+<p class="foot">Sources principales : Binz et al. (2025), <i>Nature</i> · Xiao &amp; Wang (2025), <i>Scientific Reports</i> · Tversky &amp; Kahneman (1981), <i>Science</i>.</p>
+</main>
+</body>
+</html>
